@@ -1,5 +1,6 @@
 import gleam/json
-import gleam/option.{Some, None}
+import gleam/dynamic/decode
+import gleam/option.{type Option, Some, None}
 import catedra/domain/subject.{type Subject}
 import catedra/domain/session.{
   type ActiveSession, type CompletedSession, type Phase,
@@ -19,6 +20,23 @@ pub fn subject_to_json(subject: Subject) -> json.Json {
     #("color", json.string(subject.color)),
     #("created_at", json.string(subject.created_at)),
   ])
+}
+
+pub type CreateSubjectPayload {
+  CreateSubjectPayload(
+    id: String,
+    name: String,
+    code: Option(String),
+    color: Option(String),
+  )
+}
+
+pub fn create_subject_decoder() -> decode.Decoder(CreateSubjectPayload) {
+  use id <- decode.field("id", decode.string)
+  use name <- decode.field("name", decode.string)
+  use code <- decode.optional_field("code", None, decode.optional(decode.string))
+  use color <- decode.optional_field("color", None, decode.optional(decode.string))
+  decode.success(CreateSubjectPayload(id:, name:, code:, color:))
 }
 
 pub fn phase_to_string(phase: Phase) -> String {

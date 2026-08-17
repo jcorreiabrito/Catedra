@@ -1,8 +1,13 @@
 import wisp.{type Request, type Response}
 import gleam/json
+import gleam/dynamic/decode
 import gleam/http.{Get, Post}
+import gleam/option.{Some, None}
 import catedra/data/repo
-import catedra/api/json_codecs.{subject_to_json}
+import catedra/domain/subject.{Subject}
+import catedra/api/json_codecs.{
+  subject_to_json, create_subject_decoder,
+}
 import sqlight
 import simplifile
 
@@ -48,6 +53,32 @@ fn subjects_handler(req: Request, ctx: Context) -> Response {
           wisp.json_response(payload, 200)
         }
         Error(_) -> wisp.internal_server_error()
+      }
+    }
+    Post -> {
+      use json_body <- wisp.require_json(req)
+      case decode.run(json_body, create_subject_decoder()) {
+        Ok(payload) -> {
+          let color = case payload.color {
+            Some(c) -> c
+            None -> "#111111"
+          }
+          let subj = Subject(
+            id: payload.id,
+            name: payload.name,
+            code: payload.code,
+            color: color,
+            created_at: "2026-08-17T12:00:00Z",
+          )
+          case repo.create_subject(ctx.db, subj) {
+            Ok(_) -> {
+              let res = subject_to_json(subj) |> json.to_string
+              wisp.json_response(res, 201)
+            }
+            Error(_) -> wisp.internal_server_error()
+          }
+        }
+        Error(_) -> wisp.bad_request("Invalid payload")
       }
     }
     _ -> wisp.method_not_allowed([Get, Post])

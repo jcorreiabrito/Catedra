@@ -87,7 +87,7 @@
     .controls {
       display: flex;
       gap: 0.5rem;
-      margin-bottom: 2rem;
+      margin-bottom: 1.5rem;
     }
 
     button {
@@ -116,10 +116,43 @@
       opacity: 0.9;
     }
 
+    .subject-section {
+      border-top: 1px solid var(--border);
+      padding-top: 1.5rem;
+      margin-top: 1.5rem;
+    }
+
+    .section-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      margin-bottom: 0.75rem;
+    }
+
+    select, input[type="text"] {
+      width: 100%;
+      padding: 0.5rem 0.75rem;
+      font-size: 13px;
+      font-family: inherit;
+      background: var(--panel);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      margin-bottom: 0.5rem;
+    }
+
+    .add-form {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+
     table.metrics {
       width: 100%;
       border-collapse: collapse;
       font-size: 13px;
+      margin-top: 1.5rem;
     }
 
     table.metrics th, table.metrics td {
@@ -164,18 +197,30 @@
       <button id="reset-btn" onclick="resetTimer()">Reset</button>
     </div>
 
+    <div class="subject-section">
+      <div class="section-title">Matéria Atual</div>
+      <select id="subject-select" onchange="onSubjectChange()">
+        <option value="geral">Geral / Estudo Livre</option>
+      </select>
+
+      <form class="add-form" onsubmit="addSubject(event)">
+        <input type="text" id="new-subject-name" placeholder="Ex: Cálculo III, Sinais..." required />
+        <button type="submit" style="flex: 0 0 80px;">+ Adicionar</button>
+      </form>
+    </div>
+
     <table class="metrics">
       <tr>
-        <th>Focus today</th>
+        <th>Matéria selecionada</th>
+        <td id="metric-subject">Geral</td>
+      </tr>
+      <tr>
+        <th>Foco hoje</th>
         <td id="metric-focus">0m</td>
       </tr>
       <tr>
-        <th>Completed cycles</th>
+        <th>Ciclos concluídos</th>
         <td id="metric-cycles">0</td>
-      </tr>
-      <tr>
-        <th>Backend</th>
-        <td id="metric-backend">localhost:8085</td>
       </tr>
     </table>
   </main>
@@ -191,6 +236,53 @@
     let focusMinutes = 0;
     let completedCycles = 0;
     let interval = null;
+
+    async function loadSubjects() {
+      try {
+        const res = await fetch('/api/subjects');
+        if (res.ok) {
+          const subjects = await res.json();
+          const select = document.getElementById('subject-select');
+          select.innerHTML = '<option value="geral">Geral / Estudo Livre</option>';
+          subjects.forEach(s => {
+            const opt = document.createElement('option');
+            opt.value = s.id;
+            opt.innerText = s.code ? `${s.name} (${s.code})` : s.name;
+            select.appendChild(opt);
+          });
+        }
+      } catch (_) {}
+    }
+
+    async function addSubject(e) {
+      e.preventDefault();
+      const input = document.getElementById('new-subject-name');
+      const name = input.value.trim();
+      if (!name) return;
+
+      const id = name.toLowerCase().replace(/[^a-z0-9]/g, '-');
+      try {
+        const res = await fetch('/api/subjects', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, name, code: null, color: null })
+        });
+        if (res.ok) {
+          input.value = '';
+          await loadSubjects();
+          document.getElementById('subject-select').value = id;
+          onSubjectChange();
+        }
+      } catch (err) {
+        alert('Erro ao salvar matéria.');
+      }
+    }
+
+    function onSubjectChange() {
+      const select = document.getElementById('subject-select');
+      const text = select.options[select.selectedIndex].text;
+      document.getElementById('metric-subject').innerText = text.split(' (')[0];
+    }
 
     async function updateBackendStatus() {
       try {
@@ -252,6 +344,7 @@
     }
 
     updateBackendStatus();
+    loadSubjects();
     render();
   </script>
 </body>
