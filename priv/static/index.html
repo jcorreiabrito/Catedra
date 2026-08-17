@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cátedra — BEAM Study Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card-bg: #161b22;
+      --border: #30363d;
+      --text: #c9d1d9;
+      --text-muted: #8b949e;
+      --accent: #ff6b6b;
+      --accent-focus: #ff4757;
+      --accent-break: #2ed573;
+      --cyan: #58a6ff;
+      --font-main: 'Plus Jakarta Sans', -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2.5rem 1rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: #79c0ff;
+      background: rgba(56, 139, 253, 0.15);
+      border: 1px solid rgba(56, 139, 253, 0.4);
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      margin-bottom: 0.75rem;
+      letter-spacing: 0.05em;
+    }
+
+    h1 {
+      font-size: 2.4rem;
+      font-weight: 700;
+      color: #f0f6fc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    p.subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-top: 0.4rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 580px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .timer-display {
+      text-align: center;
+      margin: 1.5rem 0;
+    }
+
+    .timer-digits {
+      font-family: var(--font-mono);
+      font-size: 4.8rem;
+      font-weight: 700;
+      color: #f0f6fc;
+      letter-spacing: -0.04em;
+    }
+
+    .phase-badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      padding: 0.35rem 1rem;
+      border-radius: 6px;
+      background: rgba(255, 107, 107, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(255, 107, 107, 0.3);
+      margin-top: 0.5rem;
+    }
+
+    .progress-bar-container {
+      width: 100%;
+      height: 8px;
+      background: #21262d;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 1.25rem;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.3s ease;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-top: 1.75rem;
+    }
+
+    button {
+      font-family: var(--font-main);
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 0.75rem 1.4rem;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent-focus);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: #ff6b81;
+    }
+
+    .btn-secondary {
+      background: #21262d;
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover {
+      background: #30363d;
+      color: #fff;
+    }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .status-item span.label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .status-item span.value {
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #f0f6fc;
+      margin-top: 0.25rem;
+      display: block;
+    }
+
+    .engine-info {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .dot-alive {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #2ed573;
+      margin-right: 0.4rem;
+      box-shadow: 0 0 8px #2ed573;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="badge">GLEAM + BEAM/OTP ENGINE</div>
+    <h1>🏛️ Cátedra</h1>
+    <p class="subtitle">Fault-tolerant study session orchestrator running on the Erlang VM</p>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <div class="timer-display">
+        <div class="timer-digits" id="timer">25:00</div>
+        <div class="phase-badge" id="phase-badge">Focusing · Cycle 1/4</div>
+        <div class="progress-bar-container">
+          <div class="progress-bar-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btn-primary" id="start-btn" onclick="toggleTimer()">Start Session</button>
+        <button class="btn-secondary" id="reset-btn" onclick="resetTimer()">Reset</button>
+      </div>
+
+      <div class="status-grid">
+        <div class="status-item">
+          <span class="label">Course</span>
+          <span class="value" id="current-course">UFABC</span>
+        </div>
+        <div class="status-item">
+          <span class="label">Focus Today</span>
+          <span class="value" id="focus-today">0 min</span>
+        </div>
+        <div class="status-item">
+          <span class="label">Streak</span>
+          <span class="value" id="streak-days">🔥 1 day</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card engine-info">
+      <div>
+        <span class="dot-alive"></span>
+        <span>Backend BEAM: <strong id="health-status" style="color: #79c0ff;">checking...</strong></span>
+      </div>
+      <div>Port 8085</div>
+    </div>
+  </div>
+
+  <script>
+    let timerRunning = false;
+    let secondsLeft = 25 * 60;
+    const totalSeconds = 25 * 60;
+    let timerInterval = null;
+    let totalFocusSeconds = 0;
+
+    async function checkHealth() {
+      try {
+        const res = await fetch('/api/health');
+        const data = await res.json();
+        document.getElementById('health-status').innerText = `${data.service} (${data.engine})`;
+      } catch (err) {
+        document.getElementById('health-status').innerText = 'Offline';
+        document.getElementById('health-status').style.color = '#ff6b6b';
+      }
+    }
+
+    function updateDisplay() {
+      const minutes = Math.floor(secondsLeft / 60);
+      const seconds = secondsLeft % 60;
+      document.getElementById('timer').innerText = 
+        `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+      
+      const percent = ((totalSeconds - secondsLeft) / totalSeconds) * 100;
+      document.getElementById('progress-fill').style.width = `${percent}%`;
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById('start-btn');
+      if (!timerRunning) {
+        timerRunning = true;
+        btn.innerText = 'Pause';
+        btn.style.background = '#e056fd';
+        timerInterval = setInterval(() => {
+          if (secondsLeft > 0) {
+            secondsLeft--;
+            totalFocusSeconds++;
+            document.getElementById('focus-today').innerText = `${Math.floor(totalFocusSeconds / 60)} min`;
+            updateDisplay();
+          } else {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            btn.innerText = 'Start Short Break';
+            document.getElementById('phase-badge').innerText = 'Short Break · 5 min';
+            document.getElementById('phase-badge').style.color = '#2ed573';
+            document.getElementById('phase-badge').style.borderColor = 'rgba(46, 213, 115, 0.3)';
+            document.getElementById('phase-badge').style.background = 'rgba(46, 213, 115, 0.15)';
+          }
+        }, 1000);
+      } else {
+        timerRunning = false;
+        clearInterval(timerInterval);
+        btn.innerText = 'Resume';
+        btn.style.background = 'var(--accent-focus)';
+      }
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      secondsLeft = 25 * 60;
+      document.getElementById('start-btn').innerText = 'Start Session';
+      document.getElementById('start-btn').style.background = 'var(--accent-focus)';
+      document.getElementById('phase-badge').innerText = 'Focusing · Cycle 1/4';
+      document.getElementById('phase-badge').style.color = 'var(--accent)';
+      document.getElementById('phase-badge').style.borderColor = 'rgba(255, 107, 107, 0.3)';
+      document.getElementById('phase-badge').style.background = 'rgba(255, 107, 107, 0.15)';
+      updateDisplay();
+    }
+
+    checkHealth();
+    updateDisplay();
+  </script>
+</body>
+</html>

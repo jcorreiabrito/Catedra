@@ -4,6 +4,7 @@ import gleam/http.{Get, Post}
 import catedra/data/repo
 import catedra/api/json_codecs.{subject_to_json}
 import sqlight
+import simplifile
 
 pub type Context {
   Context(db: sqlight.Connection)
@@ -13,9 +14,17 @@ pub fn handle_request(req: Request, ctx: Context) -> Response {
   use _req <- wisp.handle_head(req)
   
   case wisp.path_segments(req) {
+    [] -> serve_index()
     ["api", "health"] -> health_handler()
     ["api", "subjects"] -> subjects_handler(req, ctx)
     _ -> wisp.not_found()
+  }
+}
+
+fn serve_index() -> Response {
+  case simplifile.read("priv/static/index.html") {
+    Ok(content) -> wisp.html_response(content, 200)
+    Error(_) -> wisp.html_response("<h1>Catedra Backend Active</h1>", 200)
   }
 }
 
