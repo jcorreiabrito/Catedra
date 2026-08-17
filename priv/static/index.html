@@ -3,23 +3,24 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cátedra — BEAM Study Engine</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <title>Cátedra</title>
   <style>
     :root {
-      --bg: #0d1117;
-      --card-bg: #161b22;
-      --border: #30363d;
-      --text: #c9d1d9;
-      --text-muted: #8b949e;
-      --accent: #ff6b6b;
-      --accent-focus: #ff4757;
-      --accent-break: #2ed573;
-      --cyan: #58a6ff;
-      --font-main: 'Plus Jakarta Sans', -apple-system, sans-serif;
-      --font-mono: 'JetBrains Mono', monospace;
+      --bg: #ffffff;
+      --fg: #111111;
+      --muted: #666666;
+      --border: #e0e0e0;
+      --panel: #f7f7f8;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #121212;
+        --fg: #e0e0e0;
+        --muted: #888888;
+        --border: #2c2c2c;
+        --panel: #1a1a1a;
+      }
     }
 
     * {
@@ -29,312 +30,229 @@
     }
 
     body {
-      background-color: var(--bg);
-      color: var(--text);
-      font-family: var(--font-main);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 2.5rem 1rem;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      padding: 3rem 1.5rem;
+      max-width: 480px;
+      margin: 0 auto;
     }
 
     header {
-      text-align: center;
-      margin-bottom: 2.5rem;
-    }
-
-    .badge {
-      display: inline-block;
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      color: #79c0ff;
-      background: rgba(56, 139, 253, 0.15);
-      border: 1px solid rgba(56, 139, 253, 0.4);
-      padding: 0.25rem 0.75rem;
-      border-radius: 9999px;
-      margin-bottom: 0.75rem;
-      letter-spacing: 0.05em;
+      margin-bottom: 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.75rem;
     }
 
     h1 {
-      font-size: 2.4rem;
-      font-weight: 700;
-      color: #f0f6fc;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-    }
-
-    p.subtitle {
-      color: var(--text-muted);
-      font-size: 0.95rem;
-      margin-top: 0.4rem;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 580px;
-      display: flex;
-      flex-direction: column;
-      gap: 1.5rem;
-    }
-
-    .card {
-      background-color: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 2rem;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-    }
-
-    .timer-display {
-      text-align: center;
-      margin: 1.5rem 0;
-    }
-
-    .timer-digits {
-      font-family: var(--font-mono);
-      font-size: 4.8rem;
-      font-weight: 700;
-      color: #f0f6fc;
-      letter-spacing: -0.04em;
-    }
-
-    .phase-badge {
-      display: inline-block;
-      font-family: var(--font-mono);
-      font-size: 0.85rem;
-      text-transform: uppercase;
+      font-size: 1.1rem;
       font-weight: 600;
-      letter-spacing: 0.08em;
-      padding: 0.35rem 1rem;
-      border-radius: 6px;
-      background: rgba(255, 107, 107, 0.15);
-      color: var(--accent);
-      border: 1px solid rgba(255, 107, 107, 0.3);
-      margin-top: 0.5rem;
+      letter-spacing: -0.01em;
     }
 
-    .progress-bar-container {
-      width: 100%;
-      height: 8px;
-      background: #21262d;
-      border-radius: 4px;
-      overflow: hidden;
-      margin-top: 1.25rem;
+    .status-tag {
+      font-size: 12px;
+      color: var(--muted);
+      font-family: monospace;
     }
 
-    .progress-bar-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--accent);
-      transition: width 0.3s ease;
+    .timer-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 2.5rem 1rem;
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .time {
+      font-family: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+      font-size: 3.5rem;
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.5rem;
+    }
+
+    .phase {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
     }
 
     .controls {
       display: flex;
-      justify-content: center;
-      gap: 0.75rem;
-      margin-top: 1.75rem;
+      gap: 0.5rem;
+      margin-bottom: 2rem;
     }
 
     button {
-      font-family: var(--font-main);
-      font-size: 0.95rem;
-      font-weight: 600;
-      padding: 0.75rem 1.4rem;
-      border-radius: 8px;
-      border: 1px solid transparent;
+      flex: 1;
+      font-size: 13px;
+      font-family: inherit;
+      padding: 0.6rem 1rem;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--fg);
       cursor: pointer;
-      transition: all 0.15s ease;
+      border-radius: 4px;
     }
 
-    .btn-primary {
-      background: var(--accent-focus);
-      color: #fff;
-    }
-    .btn-primary:hover {
-      background: #ff6b81;
+    button:hover {
+      background: var(--border);
     }
 
-    .btn-secondary {
-      background: #21262d;
-      color: var(--text);
-      border-color: var(--border);
-    }
-    .btn-secondary:hover {
-      background: #30363d;
-      color: #fff;
+    button.primary {
+      background: var(--fg);
+      color: var(--bg);
+      border-color: var(--fg);
     }
 
-    .status-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 0.75rem;
-      margin-top: 1.5rem;
-      padding-top: 1.5rem;
-      border-top: 1px solid var(--border);
-      text-align: center;
+    button.primary:hover {
+      opacity: 0.9;
     }
 
-    .status-item span.label {
-      display: block;
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
+    table.metrics {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
     }
 
-    .status-item span.value {
-      font-family: var(--font-mono);
-      font-size: 1.1rem;
-      font-weight: 600;
-      color: #f0f6fc;
-      margin-top: 0.25rem;
-      display: block;
+    table.metrics th, table.metrics td {
+      text-align: left;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid var(--border);
     }
 
-    .engine-info {
-      font-size: 0.85rem;
-      color: var(--text-muted);
+    table.metrics th {
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    table.metrics td {
+      text-align: right;
+      font-family: monospace;
+    }
+
+    footer {
+      margin-top: 3rem;
+      font-size: 12px;
+      color: var(--muted);
       display: flex;
       justify-content: space-between;
-      align-items: center;
-    }
-
-    .dot-alive {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #2ed573;
-      margin-right: 0.4rem;
-      box-shadow: 0 0 8px #2ed573;
     }
   </style>
 </head>
 <body>
   <header>
-    <div class="badge">GLEAM + BEAM/OTP ENGINE</div>
-    <h1>🏛️ Cátedra</h1>
-    <p class="subtitle">Fault-tolerant study session orchestrator running on the Erlang VM</p>
+    <h1>Cátedra</h1>
+    <span class="status-tag" id="engine-status">beam / offline</span>
   </header>
 
-  <div class="container">
-    <div class="card">
-      <div class="timer-display">
-        <div class="timer-digits" id="timer">25:00</div>
-        <div class="phase-badge" id="phase-badge">Focusing · Cycle 1/4</div>
-        <div class="progress-bar-container">
-          <div class="progress-bar-fill" id="progress-fill"></div>
-        </div>
-      </div>
-
-      <div class="controls">
-        <button class="btn-primary" id="start-btn" onclick="toggleTimer()">Start Session</button>
-        <button class="btn-secondary" id="reset-btn" onclick="resetTimer()">Reset</button>
-      </div>
-
-      <div class="status-grid">
-        <div class="status-item">
-          <span class="label">Course</span>
-          <span class="value" id="current-course">UFABC</span>
-        </div>
-        <div class="status-item">
-          <span class="label">Focus Today</span>
-          <span class="value" id="focus-today">0 min</span>
-        </div>
-        <div class="status-item">
-          <span class="label">Streak</span>
-          <span class="value" id="streak-days">🔥 1 day</span>
-        </div>
-      </div>
+  <main>
+    <div class="timer-box">
+      <div class="time" id="timer">25:00</div>
+      <div class="phase" id="phase">Focus · Cycle 1</div>
     </div>
 
-    <div class="card engine-info">
-      <div>
-        <span class="dot-alive"></span>
-        <span>Backend BEAM: <strong id="health-status" style="color: #79c0ff;">checking...</strong></span>
-      </div>
-      <div>Port 8085</div>
+    <div class="controls">
+      <button class="primary" id="toggle-btn" onclick="toggleTimer()">Start</button>
+      <button id="reset-btn" onclick="resetTimer()">Reset</button>
     </div>
-  </div>
+
+    <table class="metrics">
+      <tr>
+        <th>Focus today</th>
+        <td id="metric-focus">0m</td>
+      </tr>
+      <tr>
+        <th>Completed cycles</th>
+        <td id="metric-cycles">0</td>
+      </tr>
+      <tr>
+        <th>Backend</th>
+        <td id="metric-backend">localhost:8085</td>
+      </tr>
+    </table>
+  </main>
+
+  <footer>
+    <span>Gleam + OTP</span>
+    <span>v0.1.0</span>
+  </footer>
 
   <script>
-    let timerRunning = false;
+    let running = false;
     let secondsLeft = 25 * 60;
-    const totalSeconds = 25 * 60;
-    let timerInterval = null;
-    let totalFocusSeconds = 0;
+    let focusMinutes = 0;
+    let completedCycles = 0;
+    let interval = null;
 
-    async function checkHealth() {
+    async function updateBackendStatus() {
       try {
         const res = await fetch('/api/health');
-        const data = await res.json();
-        document.getElementById('health-status').innerText = `${data.service} (${data.engine})`;
-      } catch (err) {
-        document.getElementById('health-status').innerText = 'Offline';
-        document.getElementById('health-status').style.color = '#ff6b6b';
+        if (res.ok) {
+          const data = await res.json();
+          document.getElementById('engine-status').innerText = `${data.engine}`;
+        }
+      } catch (_) {
+        document.getElementById('engine-status').innerText = 'offline';
       }
     }
 
-    function updateDisplay() {
-      const minutes = Math.floor(secondsLeft / 60);
-      const seconds = secondsLeft % 60;
+    function render() {
+      const m = Math.floor(secondsLeft / 60);
+      const s = secondsLeft % 60;
       document.getElementById('timer').innerText = 
-        `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
-      
-      const percent = ((totalSeconds - secondsLeft) / totalSeconds) * 100;
-      document.getElementById('progress-fill').style.width = `${percent}%`;
+        `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
     }
 
     function toggleTimer() {
-      const btn = document.getElementById('start-btn');
-      if (!timerRunning) {
-        timerRunning = true;
+      const btn = document.getElementById('toggle-btn');
+      if (!running) {
+        running = true;
         btn.innerText = 'Pause';
-        btn.style.background = '#e056fd';
-        timerInterval = setInterval(() => {
+        interval = setInterval(() => {
           if (secondsLeft > 0) {
             secondsLeft--;
-            totalFocusSeconds++;
-            document.getElementById('focus-today').innerText = `${Math.floor(totalFocusSeconds / 60)} min`;
-            updateDisplay();
+            if (secondsLeft % 60 === 0) {
+              focusMinutes++;
+              document.getElementById('metric-focus').innerText = `${focusMinutes}m`;
+            }
+            render();
           } else {
-            clearInterval(timerInterval);
-            timerRunning = false;
-            btn.innerText = 'Start Short Break';
-            document.getElementById('phase-badge').innerText = 'Short Break · 5 min';
-            document.getElementById('phase-badge').style.color = '#2ed573';
-            document.getElementById('phase-badge').style.borderColor = 'rgba(46, 213, 115, 0.3)';
-            document.getElementById('phase-badge').style.background = 'rgba(46, 213, 115, 0.15)';
+            clearInterval(interval);
+            running = false;
+            completedCycles++;
+            document.getElementById('metric-cycles').innerText = completedCycles;
+            secondsLeft = 5 * 60;
+            document.getElementById('phase').innerText = 'Short Break';
+            btn.innerText = 'Start Break';
+            render();
           }
         }, 1000);
       } else {
-        timerRunning = false;
-        clearInterval(timerInterval);
+        running = false;
+        clearInterval(interval);
         btn.innerText = 'Resume';
-        btn.style.background = 'var(--accent-focus)';
       }
     }
 
     function resetTimer() {
-      clearInterval(timerInterval);
-      timerRunning = false;
+      clearInterval(interval);
+      running = false;
       secondsLeft = 25 * 60;
-      document.getElementById('start-btn').innerText = 'Start Session';
-      document.getElementById('start-btn').style.background = 'var(--accent-focus)';
-      document.getElementById('phase-badge').innerText = 'Focusing · Cycle 1/4';
-      document.getElementById('phase-badge').style.color = 'var(--accent)';
-      document.getElementById('phase-badge').style.borderColor = 'rgba(255, 107, 107, 0.3)';
-      document.getElementById('phase-badge').style.background = 'rgba(255, 107, 107, 0.15)';
-      updateDisplay();
+      document.getElementById('toggle-btn').innerText = 'Start';
+      document.getElementById('phase').innerText = 'Focus · Cycle 1';
+      render();
     }
 
-    checkHealth();
-    updateDisplay();
+    updateBackendStatus();
+    render();
   </script>
 </body>
 </html>
